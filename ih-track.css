@@ -82,6 +82,102 @@
   color: #92400e;
 }
 
+/* The list of parts to do again, on the results page (ih-results.js). */
+.ih-again a.btn {
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .ih-again,
+  .ih-again tbody {
+    display: block;
+  }
+  .ih-again tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+  }
+  .ih-again td {
+    border: 0;
+    padding: 0;
+  }
+  /* Name and score on one line, then the two buttons. */
+  .ih-again td:first-child {
+    flex: 1 1 70%;
+    font-weight: 700;
+  }
+  .ih-again td:nth-child(n + 3) {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+  .ih-again a.btn {
+    display: block;
+  }
+}
+
+/* One part of a mock test again (ih-redo.js, ?review=redo or answers). */
+.ih-redo .toolbar {
+  flex-wrap: wrap;
+}
+.ih-redo .toolbar .timer-wrap,
+.ih-redo .toolbar .answered,
+.ih-redo .toolbar .audio-state,
+.ih-redo #submit-btn {
+  display: none;
+}
+.ih-redo .toolbar .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ih-redo-status {
+  margin: 0;
+  font-weight: 700;
+}
+.ih-audio {
+  height: 36px;
+  max-width: 100%;
+}
+.ih-redo .ih-todo input[type='text'],
+.ih-redo .ih-todo select {
+  outline: 2px solid #b45309;
+}
+.ih-redo .q.ih-todo {
+  border-left: 3px solid #b45309;
+  padding-left: 8px;
+}
+.ih-redo .nav-btn.ih-good {
+  border-color: #15803d;
+  background: #dcfce7;
+  color: #14532d;
+}
+.ih-redo .nav-btn.ih-bad {
+  border-color: #b91c1c;
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+.ih-redo .nav-btn.ih-todo {
+  border: 2px solid #b45309;
+}
+.ih-explain {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 4px 0;
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font-weight: 400;
+  white-space: normal;
+}
+.ih-explain summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* The name box and name line of practice pages without a portal sign-in (ih-practice.js). */
 .ih-name {
   position: fixed;

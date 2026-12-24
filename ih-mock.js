@@ -3,7 +3,8 @@
      { review, name(), token(), api, total, answers(), active(), playing(), show(values), ready() }
    Nothing is sent from here while the student works: mock.js hands the record over together with the
    answers. With ?review=<id> the answers are put back on the page, marked by the portal: for a teacher,
-   or for the student who did it once the results are open. */
+   or for the student who did it once the results are open. ?review=redo and ?review=answers (with
+   &part=N) are a student's own look at one part, done by ih-redo.js. */
 (function () {
   'use strict';
 
@@ -70,6 +71,7 @@
   }
 
   window.IHPage = {
+    test: test,
     url: 'https://ieltsharper.github.io' + location.pathname.replace(/\.html$/, ''),
     title: document.title,
     data: { questions: questions, total: mock.total },
@@ -147,7 +149,8 @@
   };
 
   var script = document.createElement('script');
-  script.src = '/portal/ih-track.js';
+  // One part again, or its answers, after the results are open: nothing is recorded there.
+  script.src = /^(redo|answers)$/.test(mock.review) ? '/portal/ih-redo.js' : '/portal/ih-track.js';
   script.onload = script.onerror = function () {
     if (mock.ready) mock.ready();
   };

@@ -2,7 +2,9 @@
    Loaded by the site's results.html. It waits for the site's own script to show the score (so nothing
    appears before the results are open), then asks the portal for the student's own record of each
    part: time by question group, answers changed, highlights, and a link to the test as they left it.
-   The portal gives a record only to the account that sent it or to the browser that did the test. */
+   The portal gives a record only to the account that sent it or to the browser that did the test.
+
+   It also lists the test's parts, each to be done again or read with the key (ih-redo.js). */
 (function () {
   'use strict';
 
@@ -225,12 +227,127 @@
       });
   }
 
+  // ---- One part again ----
+  // The marking the site's script has just shown, read from its tables: ih-redo.js works from it.
+  function marking() {
+    var out = {};
+    Array.prototype.forEach.call(score.querySelectorAll('section.res-card'), function (card) {
+      var h = card.querySelector('h2');
+      var section = h ? h.textContent.toLowerCase() : '';
+      if (!LABEL[section]) return;
+      out[section] = Array.prototype.map.call(card.querySelectorAll('tbody tr'), function (tr) {
+        var td = tr.children;
+        return {
+          q: +td[0].textContent,
+          given: td[1].querySelector('.blank') ? '' : td[1].textContent,
+          right: td[2].textContent,
+          ok: tr.className === 'right',
+        };
+      });
+    });
+    return out;
+  }
+
+  function partRow(section, part, items) {
+    var n = part.n;
+    var here = items.filter(function (i) {
+      return i.q >= part.from && i.q <= part.to;
+    });
+    var wrong = here.filter(function (i) {
+      return !i.ok;
+    }).length;
+    function go(text, kind, cls) {
+      var a = el('a', text, cls);
+      a.href = section + '.html?review=' + kind + '&part=' + n;
+      return a;
+    }
+    var name = (section === 'listening' ? 'Part ' : 'Passage ') + n;
+    return add(
+      el('tr'),
+      el('td', part.title ? name + ' · ' + part.title : name),
+      el('td', here.length - wrong + '/' + here.length),
+      add(
+        el('td'),
+        wrong
+          ? go('Làm lại câu sai (' + wrong + ')', 'redo', 'btn btn-primary')
+          : el('span', 'Không sai câu nào ✓', 'note'),
+      ),
+      add(el('td'), go('Xem đáp án chi tiết', 'answers', 'btn')),
+    );
+  }
+
+  // Which questions each part has, and a passage's title, as the test page itself says.
+  function partsOf(section) {
+    return fetch(section + '.html')
+      .then(function (r) {
+        if (!r.ok) throw new Error('no page');
+        return r.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.prototype.map.call(doc.querySelectorAll('.pg'), function (g) {
+          var n = +g.querySelector('.part-tab').getAttribute('data-part');
+          var title = doc.querySelector('.part[data-part="' + n + '"] article h1');
+          return {
+            n: n,
+            from: +g.getAttribute('data-from'),
+            to: +g.getAttribute('data-to'),
+            title: title ? title.textContent : '',
+          };
+        });
+      });
+  }
+
+  function again() {
+    var sections = marking();
+    var names = SECTIONS.filter(function (s) {
+      return sections[s] && sections[s].length;
+    });
+    if (!names.length) return;
+    try {
+      var folder = location.pathname.replace(/[^/]*$/, '');
+      var name = String(get('ih-reading:name') || '')
+        .normalize('NFC')
+        .replace(/\s+/g, ' ')
+        .trim();
+      localStorage.setItem('ih-redo:' + folder, JSON.stringify({ name: name, sections: sections }));
+    } catch {
+      return; // storage blocked: the part pages would have nothing to work from
+    }
+    var css = el('link');
+    css.rel = 'stylesheet';
+    css.href = '/portal/ih-track.css';
+    document.head.appendChild(css);
+    var card = el('section', '', 'q-group res-card');
+    add(
+      card,
+      el('h2', 'Làm lại từng phần'),
+      el('p', 'Chỉ để luyện tập: điểm bài thi của bạn không thay đổi.', 'note'),
+    );
+    score.insertBefore(card, score.firstChild.nextSibling);
+    Promise.all(names.map(partsOf))
+      .then(function (lists) {
+        lists.forEach(function (parts, i) {
+          var table = el('table', '', 'res-table ih-again');
+          var body = el('tbody');
+          parts.forEach(function (part) {
+            add(body, partRow(names[i], part, sections[names[i]]));
+          });
+          add(card, el('h3', LABEL[names[i]]), add(table, body));
+        });
+      })
+      .catch(function () {
+        add(card, el('p', 'Không tải được danh sách phần. Hãy tải lại trang.', 'note'));
+      });
+  }
+
   var started = false;
   var watch = new MutationObserver(start);
   function start() {
     if (started || !score.firstChild) return;
     started = true;
     watch.disconnect();
+    again();
     load();
   }
   watch.observe(score, { childList: true });
