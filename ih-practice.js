@@ -697,7 +697,11 @@
   if (REVIEW) {
     var send = window.fetch;
     window.fetch = function (url, options) {
-      if (String(url).indexOf('api.web3forms.com') >= 0) return Promise.reject(new Error('review'));
+      // The second test is ih-mail.js; the first, a page still cached from before it.
+      var mails =
+        String(url).indexOf('api.web3forms.com') >= 0 ||
+        (options && String(options.body).indexOf('"action":"page.mail"') >= 0);
+      if (mails) return Promise.reject(new Error('review'));
       return send.call(window, url, options);
     };
   }
