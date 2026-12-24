@@ -5,7 +5,7 @@
    With ?review=<id> (teacher only) a student's answers are put back on the page and nothing is sent.
    No libraries. */
 /* global EXERCISES, KIND, answers, studentAnswers, currentEx, isRight, collect, render, normalize,
-   buildNav, renderExercise, submitAll */
+   buildNav, renderExercise, submitAll, drafts */
 /* global cur:writable, saved:writable */
 (function () {
   'use strict';
@@ -111,6 +111,13 @@
     });
   }
 
+  // For unsent(): has the student answered anything that has not been checked or submitted?
+  function anyAnswer(p) {
+    return p.data.questions.some(function (q) {
+      return p.value(q).length > 0;
+    });
+  }
+
   // ---- IELTS Master Reading: many exercises on one page, one record each ----
   function master() {
     var passagePane = $('passagePane');
@@ -174,6 +181,19 @@
       },
       stateKey: function () {
         return String(item().id);
+      },
+      unsent: function () {
+        var kept = typeof drafts === 'undefined' ? {} : drafts; // exercises left without a check
+        var here = String(item().id);
+        return (
+          Object.keys(kept).some(function (id) {
+            return id !== here;
+          }) ||
+          ($('checkBtn').style.display !== 'none' &&
+            collect().some(function (a) {
+              return a.length > 0;
+            }))
+        );
       },
       groupOf: function (el) {
         return el.closest && el.closest('#exercise, #passagePane') ? String(item().id) : '';
@@ -271,6 +291,9 @@
       forgets: true, // answers are gone after a reload
       ownName: function () {
         return field ? field.value : '';
+      },
+      unsent: function () {
+        return $('submitBtn').style.display !== 'none' && anyAnswer(this);
       },
       title: document.title,
       data: { questions: questions, total: questions.length },
@@ -431,6 +454,9 @@
       ownName: function () {
         return field ? field.value : '';
       },
+      unsent: function () {
+        return $('scoreScreen').classList.contains('hidden') && anyAnswer(this);
+      },
       title: document.title,
       data: { questions: questions, total: questions.length },
       label: function (q) {
@@ -512,6 +538,9 @@
     }
     return {
       forgets: true,
+      unsent: function () {
+        return !$('checkBtn').disabled && anyAnswer(this);
+      },
       title: document.title,
       data: { questions: questions, total: total },
       groups: function () {
@@ -816,6 +845,15 @@
   page.signedIn = function () {
     return !expired && !!stored('portal.session');
   };
+
+  // These pages lose unchecked answers when they are left: let the browser ask first.
+  if (!REVIEW) {
+    window.addEventListener('beforeunload', function (e) {
+      if (!page.unsent()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+  }
 
   window.IHPage = page;
   var tracker = make('script');
