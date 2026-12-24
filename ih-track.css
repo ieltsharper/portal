@@ -1,0 +1,50 @@
+/* The teacher's look back at a student's work (ih-track.js, ?review=…). */
+.ih-review {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  width: min(320px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 2px solid #b45309;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #1f2937;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+.ih-review p {
+  margin: 4px 0 0;
+}
+.ih-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ih-review button {
+  border: 1px solid #b45309;
+  border-radius: 6px;
+  background: #fff;
+  color: #92400e;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.ih-review.small {
+  width: auto;
+}
+.ih-review.small p {
+  display: none;
+}
+.ih-review-note {
+  color: #92400e;
+}
+.ih-changes {
+  margin: 0 0 4px;
+  padding: 4px 8px;
+  border-left: 3px solid #b45309;
+  background: #fffbeb;
+  color: #92400e;
+}
