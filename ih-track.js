@@ -8,11 +8,13 @@
      groups() → [{key, from, to, type, label}], groupOf(element) → key, idOf(element) → question id,
      label(q), controls(q), lockButtons, noteFor(q, p), busy() (audio playing),
      stateKey() (one record per exercise), ownsScope(scope), whereOf(root, scope) (highlights),
-     paused() (no time counted: a test not started yet or already sent).
+     paused() (no time counted: a test not started yet or already sent),
+     ownWork(id) → a student's own record, for pages where they may look back (mock tests).
    While the student works it keeps, in this browser: the time the page was in use (given to the
    question group being worked on), every answer given to a question, the times the page was left
    and when the answers were shown. "Check answers" sends one record to the portal.
-   With ?review=<id> (teacher only) it puts that record back on the page and saves nothing.
+   With ?review=<id> (a teacher, or the student where the page allows it) it puts that record back on
+   the page and saves nothing.
    No libraries. The only network requests go through IHPage.call. */
 (function () {
   'use strict';
@@ -103,7 +105,7 @@
     return String(v).trim();
   }
 
-  // ---- Teacher's review ----
+  // ---- Looking back ----
   if (page.review) return review(page.review);
 
   function review(id) {
@@ -146,8 +148,19 @@
     }
     lock();
     line('p', 'Đang tải bài làm…');
-    page
-      .call('submission.get', { id: id })
+    var record = page.call('submission.get', { id: id });
+    if (page.ownWork) {
+      record = record.catch(function (e) {
+        if (e.code !== 'unauthorized' && e.code !== 'forbidden') throw e;
+        // Not a teacher: the student's own record, if the results are open.
+        return page.ownWork(id).catch(function (mine) {
+          if (!page.storedName() && !page.signedIn()) throw e;
+          mine.mine = true;
+          throw mine;
+        });
+      });
+    }
+    record
       .then(function (r) {
         box.textContent = '';
         page.show(r.values || {}, r);
@@ -207,7 +220,7 @@
       })
       .catch(function (e) {
         box.textContent = '';
-        var needsLogin = e.code === 'unauthorized' || e.code === 'forbidden';
+        var needsLogin = !e.mine && (e.code === 'unauthorized' || e.code === 'forbidden');
         line(
           'p',
           needsLogin

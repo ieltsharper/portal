@@ -2,12 +2,21 @@
    The test page's script (mock.js) sets window.IHMock and loads this file:
      { review, name(), token(), api, total, answers(), active(), playing(), show(values), ready() }
    Nothing is sent from here while the student works: mock.js hands the record over together with the
-   answers. With ?review=<id> (teacher only) the answers are put back on the page, marked by the portal. */
+   answers. With ?review=<id> the answers are put back on the page, marked by the portal: for a teacher,
+   or for the student who did it once the results are open. */
 (function () {
   'use strict';
 
   var mock = window.IHMock;
   if (!mock) return;
+
+  // The site's folder says which test it is.
+  var test = (function () {
+    var n = /\/IELTS-11-MOCK-TEST-(\d+)\//.exec(location.pathname);
+    if (n) return 'ielts11-mock-' + n[1];
+    var m = /\/IELTS-8-Preparation-Mock-Test(-2)?\//.exec(location.pathname);
+    return m ? 'ielts8-prep-mock' + (m[1] || '') : '';
+  })();
 
   // ---- The questions on the page ----
   var questions = [];
@@ -83,6 +92,18 @@
           e.code = env.error && env.error.code;
           throw e;
         });
+    },
+    // A student looking back at their own part (the teacher uses submission.get).
+    ownWork: function (id) {
+      return window.IHPage.call('mocktest.work', { test: test, name: mock.name(), ids: [id] }).then(
+        function (data) {
+          var part = data.parts.filter(function (x) {
+            return x.id === id;
+          })[0];
+          if (!part) throw new Error('không có bài làm này trên tài khoản hoặc máy của bạn.');
+          return part;
+        },
+      );
     },
     who: function () {
       return { name: mock.name(), signedIn: !!mock.token() };
