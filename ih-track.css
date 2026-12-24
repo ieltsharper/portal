@@ -41,10 +41,127 @@
 .ih-review-note {
   color: #92400e;
 }
+/* A mock test's marking, given by the portal. */
+.ih-mark {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 2px 0;
+  font-weight: 600;
+}
+/* A gap inside a paragraph: the mark and the note go under the box, no wider than it. */
+.gap:has(> .ih-mark, > .ih-changes) {
+  flex-wrap: wrap;
+  white-space: normal;
+  vertical-align: top;
+}
+/* The number stays beside the box, not in the middle of the box and notes together. */
+.gap:has(> .ih-mark, > .ih-changes) > .qn {
+  top: 18px;
+}
+.gap > .ih-mark,
+.gap > .ih-changes {
+  width: 0;
+  min-width: 100%;
+  font-size: 0.85em;
+  line-height: 1.35;
+  white-space: normal;
+}
+.ih-mark.right {
+  color: #15803d;
+}
+.ih-mark.wrong {
+  color: #b91c1c;
+}
 .ih-changes {
+  display: block;
+  grid-column: 1 / -1;
   margin: 0 0 4px;
   padding: 4px 8px;
   border-left: 3px solid #b45309;
   background: #fffbeb;
   color: #92400e;
+}
+
+/* The name box and name line of practice pages without a portal sign-in (ih-practice.js). */
+.ih-name {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.6);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+.ih-name form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2937;
+}
+.ih-name h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.ih-name p {
+  margin: 0;
+}
+.ih-name input {
+  padding: 8px 10px;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+.ih-name button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #92400e;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.ih-name a {
+  color: #92400e;
+}
+.ih-name-problem:empty {
+  display: none;
+}
+.ih-name-problem {
+  color: #b91c1c;
+}
+.ih-who {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 900;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: #374151;
+  font:
+    12px/1.4 system-ui,
+    sans-serif;
+}
+.ih-who button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #92400e;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
 }
