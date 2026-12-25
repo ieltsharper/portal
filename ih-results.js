@@ -156,9 +156,14 @@
     see.href = part.section + '.html?review=' + part.id;
     see.target = '_blank';
     see.rel = 'noopener';
+    add(card, el('h2', LABEL[part.section]));
+    if (part.reply) {
+      var reply = el('p', part.reply);
+      reply.style.whiteSpace = 'pre-wrap';
+      add(card, el('h3', 'Nhận xét của giáo viên'), reply);
+    }
     return add(
       card,
-      el('h2', LABEL[part.section]),
       facts,
       add(el('p'), see),
       el('h3', 'Time by question group'),
