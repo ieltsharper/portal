@@ -1,0 +1,32 @@
+/* Looks of the drag and drop gaps (ih-drag.js). A file of its own because some pages' content security
+   policy refuses styles added by a script. */
+.ihd-src{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;pointer-events:none!important}
+.ihd-slot{display:inline-block;min-width:8.5em;min-height:2em;max-width:100%;margin:2px 4px;padding:2px 12px;vertical-align:middle;font:inherit;font-weight:700;line-height:1.5;text-align:center;color:var(--ink,#1c1917);background:var(--card,#fff);border:2px dashed var(--brand,#c2410c);border-radius:10px;cursor:pointer}
+.ihd-slot.ihd-full{border-style:solid;touch-action:none;cursor:grab}
+.ihd-slot.ihd-over{background:var(--brand-soft,#fff7ed);box-shadow:0 0 0 3px var(--brand,#c2410c)}
+.ihd-slot:disabled{cursor:default;opacity:1;touch-action:auto}
+.ihd-slot.right,.ihd-slot.correct,.ihd-slot.is-correct,.correct>.ihd-slot,.is-correct>.ihd-slot{border-style:solid;border-color:var(--ok,#065f46);background:var(--ok-soft,#ecfdf5);color:var(--ok,#065f46)}
+.ihd-slot.wrong,.ihd-slot.incorrect,.ihd-slot.is-wrong,.wrong>.ihd-slot,.incorrect>.ihd-slot,.is-wrong>.ihd-slot{border-style:solid;border-color:var(--no,#991b1b);background:var(--no-soft,#fef2f2);color:var(--no,#991b1b)}
+.ihd-chip{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.option-list dl>div.ihd-chip,.option-list li.ihd-chip,ul.legend>li.ihd-chip{border:1px solid var(--brand,#c2410c);border-radius:10px;padding:2px 10px;background:var(--card,#fff)}
+td.ihd-word.ihd-chip,th.ihd-word.ihd-chip{box-shadow:inset 0 0 0 1px var(--brand,#c2410c)}
+.qblock ul.reflist>li.ihd-chip,.qblock ul.opts>li.ihd-chip{border:1px solid var(--brand,#c2410c);border-radius:10px;padding:2px 10px;margin:4px 0}
+/* in the option lists the letter is a round badge placed on the left: keep room for it */
+.qblock ul.opts>li.ihd-chip{padding:3px 10px 3px 38px;min-height:30px}
+.qblock ul.opts>li.ihd-chip>b{left:6px;top:3px}
+.ihd-chip.ihd-used{opacity:.45}
+.box>.w.ihd-chip.ihd-used{text-decoration:none}
+.ihd-chip.ihd-picked{background:var(--brand,#c2410c)!important;color:var(--on-brand,#fff)!important;opacity:1}
+.ihd-chip.ihd-picked *{color:var(--on-brand,#fff)!important}
+.ihd-bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;padding:10px;border:1px dashed var(--line-strong,#d6d3d1);border-radius:12px}
+.ihd-bank .ihd-chip{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;border:1px solid var(--brand,#c2410c);border-radius:999px;padding:2px 12px;font-weight:600;background:var(--card,#fff)}
+.ihd-hint{margin:6px 0;font-size:.85rem;color:var(--muted,#57534e)}
+/* drawn by CSS: added text would shift the places of saved reading highlights */
+.ihd-hint::before{content:'Drag a word into each gap, or tap a word and then tap a gap.'}
+@media (max-width:520px){
+.ihd-bank{gap:4px;padding:4px}
+.ihd-bank .ihd-chip{padding:2px 4px;font-size:13px;line-height:1.35;border-radius:10px;overflow-wrap:break-word}
+.ihd-slot{min-width:min(8.5em,100%);margin:2px;padding:2px 6px}
+}
+.ihd-hidden{display:none!important}
+.ihd-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-120%);padding:4px 14px;border-radius:999px;font-weight:700;background:var(--brand,#c2410c);color:var(--on-brand,#fff);box-shadow:0 8px 20px rgba(0,0,0,.3);white-space:nowrap}
