@@ -624,6 +624,12 @@
   // over with the answers instead of at "Check answers".
   window.IHTrack = {
     changed: changed,
+    // Has the exercise on the screen been checked since it was last cleared?
+    checked: function () {
+      sync();
+      checkWho();
+      return state.checks.length > 0;
+    },
     collect: function () {
       sync();
       checkWho();
@@ -634,4 +640,11 @@
   };
 
   send(false); // left over from last time
+
+  // Saving new words after the exercise. A mock test has it on its answers page only (ih-redo.js).
+  if (!page.test) {
+    var words = document.createElement('script');
+    words.src = '/portal/ih-words.js';
+    document.head.appendChild(words);
+  }
 })();

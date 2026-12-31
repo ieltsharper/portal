@@ -236,6 +236,10 @@
     status.textContent = 'Đúng ' + right + '/' + total;
     if (anyWrong) actions.appendChild(link('Làm lại câu sai', address('redo'), 'btn btn-primary'));
     explanations();
+    page.finished = true; // for ih-words.js: new words can be saved from here
+    var words = el('script');
+    words.src = '/portal/ih-words.js';
+    document.head.appendChild(words);
   }
 
   // Written explanations exist for two tests only.
